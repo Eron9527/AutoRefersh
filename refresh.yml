@@ -1,0 +1,54 @@
+# 工作流名称
+name: ZhipuAI Auto Refresh
+
+# 触发条件配置
+on:
+  # 定时触发：每天早上5点（北京时间）执行
+  # UTC时间21:00 = 北京时间第二天早上5:00
+  schedule:
+    - cron: '30 21 * * *'
+  
+  # 手动触发：可以在GitHub Actions页面手动点击运行
+  workflow_dispatch:
+
+# 定义要执行的任务
+jobs:
+  # 刷新任务
+  refresh-copilot:
+    # 运行环境
+    runs-on: ubuntu-latest
+    
+    # 执行步骤
+    steps:
+      # 步骤1：拉取代码（可选）
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # 步骤2：调用智谱API发送请求
+      - name: Call ZhipuAI API
+        env:
+          ZHIPU_API_KEY: ${{ e36533771c324174b52a5c10abfb1821.nadv3Xm0AbmJWQ5P }}
+        run: |
+          echo "开始调用智谱API..."
+          echo "执行时间: $(date '+%Y-%m-%d %H:%M:%S')"
+          
+          curl -X POST "https://open.bigmodel.cn/api/anthropic" \
+               -H "Content-Type: application/json" \
+               -H "Authorization: Bearer $ZHIPU_API_KEY" \
+               -d '{
+                 "model": "glm-5.1",
+                 "messages": [
+                   {
+                     "role": "user",
+                     "content": "你好"
+                   }
+                 ],
+                 "max_tokens": 50,
+                 "temperature": 0.8
+               }'
+          
+          echo "任务执行完成"
+      
+      # 步骤3：打印完成时间
+      - name: Show completion time
+        run: echo "任务完成时间: $(date '+%Y-%m-%d %H:%M:%S')"
